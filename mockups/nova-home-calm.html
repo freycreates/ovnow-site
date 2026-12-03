@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>nOVa start · calmer</title>
+<style>
+:root{--bg:#1c1c1e;--card:#151b2e;--edge:#26324f;--txt:#f2f2f7;--sub:#b4b4b9;--blue:#1f6bff;--y:#ffc917;--teal:#2bb3a3}
+*{box-sizing:border-box}body{margin:0;background:#0b0b0c;color:var(--txt);font:15px/1.35 -apple-system,system-ui,sans-serif}
+header{max-width:1100px;margin:0 auto;padding:26px 20px 6px}h1{font-size:22px;margin:0 0 6px}header p{color:var(--sub);margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:26px}
+.opt h2{font-size:15px;margin:0 0 10px}
+.ph{background:var(--bg);border-radius:32px;padding:16px 14px;height:640px;position:relative;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.pillbtn{background:#2c2c2e;border-radius:99px;padding:8px 16px;color:#ddd}.ed{width:40px;height:40px;border-radius:50%;background:var(--y)}
+.hi{text-align:center;margin:10px 0 26px}.face{width:70px;height:70px;border-radius:19px;background:#0d1b3d;border:2px solid #3b5bb5;margin:0 auto 10px;display:grid;place-items:center;color:var(--y);font-weight:700;font-size:20px;letter-spacing:5px}
+.hi b{display:block;font-size:21px}.hi span{color:var(--sub);font-size:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px}
+.c{background:var(--card);border:1px solid var(--edge);border-radius:18px;padding:14px}.c b{display:block;font-size:15px;margin-top:9px}.c small{color:var(--sub);font-size:13px}
+.i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:13px;font-weight:800}
+.ib{background:var(--blue);color:#fff}.iy{background:var(--y);color:#111}.it{background:var(--teal);color:#fff}
+.link{text-align:center;color:#8fb4ff;font-size:14px;margin-top:16px}
+.input{position:absolute;left:14px;right:14px;bottom:14px;background:#2c2c2e;border-radius:20px;padding:11px 15px;color:var(--sub)}
+.note{color:var(--sub);font-size:13px;margin-top:10px}
+</style></head><body>
+<header><h1>Calmer start screen</h1><p>Less on screen: no "Did you know" card, "Other questions" as a quiet link. Three ways to place "At the station".</p></header>
+<div class="wrap">
+
+<div class="opt"><h2>A · 2×2, no extra cards</h2>
+<div class="ph"><div class="top"><span class="pillbtn">✕ ☰</span><b>nOVa</b><span class="ed"></span></div>
+<div class="hi"><div class="face">^ ^</div><b>Hi, I'm nOVa</b><span>What can I do for you?</span></div>
+<div class="g2"><div class="c"><div class="i ib">↯</div><b>Plan a trip</b><small>"Zuid to Rotterdam"</small></div><div class="c"><div class="i iy">!</div><b>Report a problem</b><small>Stop, delay, walk</small></div></div>
+<div class="g2"><div class="c"><div class="i it">WC</div><b>At the station</b><small>"Toilet at Utrecht"</small></div><div class="c"><div class="i" style="border:1px solid #3b5bb5;color:var(--y)">••</div><b>Other</b><small>Facts or a joke</small></div></div>
+<div class="input">Message nOVa</div></div>
+<div class="note">Four equal tiles, nothing else. "Did you know" moves into Other.</div></div>
+
+<div class="opt"><h2>B · Three tiles + a quiet link</h2>
+<div class="ph"><div class="top"><span class="pillbtn">✕ ☰</span><b>nOVa</b><span class="ed"></span></div>
+<div class="hi"><div class="face">^ ^</div><b>Hi, I'm nOVa</b><span>What can I do for you?</span></div>
+<div class="g3"><div class="c"><div class="i ib">↯</div><b>Plan</b><small>a trip</small></div><div class="c"><div class="i iy">!</div><b>Report</b><small>a problem</small></div><div class="c"><div class="i it">WC</div><b>Station</b><small>toilet, food</small></div></div>
+<div class="link">Other questions ›</div>
+<div class="input">Message nOVa</div></div>
+<div class="note">Calmest. Shorter labels.</div></div>
+
+<div class="opt"><h2>C · Two tiles, station as a slim row</h2>
+<div class="ph"><div class="top"><span class="pillbtn">✕ ☰</span><b>nOVa</b><span class="ed"></span></div>
+<div class="hi"><div class="face">^ ^</div><b>Hi, I'm nOVa</b><span>What can I do for you?</span></div>
+<div class="g2"><div class="c"><div class="i ib">↯</div><b>Plan a trip</b><small>"Zuid to Rotterdam"</small></div><div class="c"><div class="i iy">!</div><b>Report a problem</b><small>Stop, delay, walk</small></div></div>
+<div class="c" style="display:flex;gap:12px;align-items:center;padding:11px 14px"><div class="i it">WC</div><div style="flex:1"><b style="margin:0">At the station</b><small>"Toilet at Utrecht Centraal"</small></div></div>
+<div class="link">Other questions ›</div>
+<div class="input">Message nOVa</div></div>
+<div class="note">Closest to today, one card swapped: the station row takes the place of "Other questions".</div></div>
+
+</div></body></html>

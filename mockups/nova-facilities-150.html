@@ -1,0 +1,301 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>nOVa · shops & food </title>
+<style>
+:root{--bg:#111214;--card:#1c1c1e;--bub:#2c2c2e;--me:#0a84ff;--txt:#f2f2f7;--sub:#a1a1a6;--line:#38383a;--good:#30d158;--late:#ff9f0a;--y:#ffc917}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.4 -apple-system,system-ui,sans-serif}
+header{max-width:1180px;margin:0 auto;padding:28px 20px 8px}h1{font-size:22px;margin:0 0 6px}header p{color:var(--sub);margin:0 0 4px;max-width:760px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--sub);font-size:13px;margin-top:10px}
+nav{max-width:1180px;margin:0 auto;padding:6px 20px 0;display:flex;gap:8px;flex-wrap:wrap}nav a{color:var(--txt);background:var(--bub);padding:5px 11px;border-radius:99px;text-decoration:none;font-size:13px}
+h2{max-width:1180px;margin:26px auto 4px;padding:0 20px;font-size:15px;color:var(--sub);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.grid{max-width:1180px;margin:0 auto;padding:8px 20px 10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.case{background:var(--card);border-radius:16px;padding:12px 14px 14px;position:relative}
+.n{position:absolute;top:10px;left:12px;font-weight:700;font-size:13px;color:var(--y)}
+.ctx{font-size:12px;color:var(--sub);margin:0 0 8px 34px;min-height:16px}
+.me{margin-left:auto;background:var(--me);color:#fff;border-radius:18px 18px 4px 18px;padding:7px 12px;width:fit-content;max-width:85%;margin-bottom:8px}
+.nv{display:flex;gap:8px;align-items:flex-start}
+.face{width:26px;height:26px;border-radius:8px;background:#0d1b3d;border:1px solid #2b4a8f;flex:none;display:grid;place-items:center;font-size:10px;color:var(--y);letter-spacing:1px}
+.bub{background:var(--bub);border-radius:18px 18px 18px 4px;padding:8px 12px;max-width:92%}
+.bub ul{list-style:none;margin:6px 0 0;padding:0}.bub li{padding:4px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+.bub li span:last-child{color:var(--sub);font-size:13px;white-space:nowrap}.o{color:var(--good)!important}.l{color:var(--late)!important}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0 34px}.btns b{font-weight:500;border:1px solid var(--me);color:#4da3ff;border-radius:99px;padding:3px 11px;font-size:13px}
+.note{margin:8px 0 0 34px;font-size:12px;color:var(--sub);font-style:italic}
+</style></head><body>
+<header><h1>nOVa · shops &amp; food at stations</h1>
+<p>What people might type, and what nOVa answers. Give feedback per number ("37: should list Kiosk first"). Times assume it is <b>Friday 12:40</b> unless the grey line above the question says otherwise.</p>
+<p>Rules: open places first · walking-order location in grey · tap a place = show on map · typos fixed silently when sure, asked when not · city only = "Where in …?" with the nearest stations.</p>
+<div class="legend"><span><span class="o">green</span> open</span><span><span class="l">orange</span> closes soon</span><span>grey: closed / opens later</span><span>blue chips: buttons</span><span><i>italic</i>: why nOVa does this</span></div></header>
+<nav id="nav"></nav>
+<div id="out"></div>
+<script>
+// [context, question, answer html, buttons "a|b", note]
+const O=(t)=>`<span class="o">${t}</span>`, L=(t)=>`<span class="l">${t}</span>`;
+const list=(rows)=>'<ul>'+rows.map(r=>`<li><span>${r[0]}</span><span${r[2]?` class="${r[2]}"`:''}>${r[1]}</span></li>`).join('')+'</ul>';
+const S={
+"Food at a named station":[
+["","burger utrecht cs","Burgers at Utrecht Centraal:"+list([["Burger King · Stationshal","open until 22:00","o"],["Smullers · Hal Noord","open until 21:00","o"]]),"",""],
+["","Where can I get a croissant at Amsterdam Centraal?","Croissants at Amsterdam Centraal:"+list([["Bakker Bart to Go · Westtunnel","open until 20:00","o"],["Starbucks · IJhal","open until 22:00","o"],["AH to go · IJhal","open 24 hours","o"],["Julia's · IJhal","open until 21:00","o"]]),"",""],
+["","croissant ams cs","Croissants at Amsterdam Centraal:"+list([["Bakker Bart to Go · Westtunnel","open until 20:00","o"],["AH to go · IJhal","open 24 hours","o"],["Starbucks · IJhal","open until 22:00","o"]]),"","<i>Ams CS</i> = Amsterdam Centraal"],
+["","frikandel rotterdam","Frikandellen at Rotterdam Centraal:"+list([["Smullers · Stationshal","open until 21:00","o"],["Kiosk · Spoor 7","open until 23:00","o"]]),"","Rotterdam has one big station: no need to ask which"],
+["","coffee at utrecht","Coffee at Utrecht Centraal:"+list([["Starbucks · Centrumzijde","open until 21:00","o"],["Kiosk · Spoor 5/7","open until 23:00","o"],["Julia's · Hal","open until 21:00","o"],["Coco & Sebas · Hal","open until 19:00","o"]]),"","Utrecht: nOVa takes Centraal, the others are small stops"],
+["","Koffie Den Haag Centraal","Koffie op Den Haag Centraal:"+list([["Starbucks · Stationshal","open tot 21:00","o"],["Kiosk · Spoor 3","open tot 22:00","o"]]),"","Dutch question, Dutch answer"],
+["","Is there a Smullers at Utrecht?","Yes, Smullers at Utrecht Centraal:"+list([["Smullers · Hal Noord","open until 21:00","o"]]),"",""],
+["","sushi amsterdam centraal","No sushi at Amsterdam Centraal. Closest thing:"+list([["Wagamama · IJhal","open until 22:00","o"]]),"","Nothing matches: nearest kind (Asian)"],
+["","pizza Utrecht CS","No pizza at Utrecht Centraal. Food that's open now:"+list([["Burger King · Stationshal","open until 22:00","o"],["Smullers · Hal Noord","open until 21:00","o"],["Hoi Anh · Hal","open until 21:00","o"]]),"Show all food",""],
+["","Döner Amsterdam centraal","The Döner Company at Amsterdam Centraal:"+list([["The Döner Company · IJhal","open until 23:00","o"]]),"",""],
+["","doner rotterdam","Döner at Rotterdam Centraal:"+list([["The Döner Company · Stationshal","open until 23:00","o"]]),"",""],
+["","salad utrecht","Salads at Utrecht Centraal:"+list([["FLFL · Hal","opens 12:00","o"],["AH to go · Jaarbeurszijde","open until 22:00","o"],["Julia's · Hal","open until 21:00","o"]]),"",""],
+["","vegan food ams cs","Vegan options at Amsterdam Centraal:"+list([["Exki · IJhal","open until 20:00","o"],["Salsa Shop · IJhal","open until 21:00","o"],["AH to go · IJhal","open 24 hours","o"]]),"","Based on shop type, not the menu"],
+["","bubble tea amsterdam","Tea Guys at Amsterdam Centraal:"+list([["Tea Guys · Middentunnel","open until 20:00","o"]]),"Other stations in Amsterdam","Only one station has it: no need to ask which"],
+["","Burrito Utrecht","Salsa Shop at Utrecht Centraal:"+list([["Salsa Shop · Hal","opens 10:00 · open now","o"]]),"",""],
+["","donut amsterdam centraal","Dunkin at Amsterdam Centraal:"+list([["Dunkin · IJ-passage","open until 21:00","o"],["Dunkin · Centrumzijde","open until 20:00","o"]]),"",""],
+["","Where can I eat at Schiphol?","Food at Schiphol Airport (station, before security):"+list([["AH to go · Plaza","open 24 hours","o"],["Starbucks · Plaza","open until 22:00","o"],["Burger King · Plaza","open until 23:00","o"]]),"Show all","nOVa only knows the station part of Schiphol"],
+["","Lunch leiden","Lunch at Leiden Centraal:"+list([["AH to go · Stationshal","open until 22:00","o"],["Julia's · Stationshal","open until 20:00","o"],["Kiosk · Spoor 4","open until 21:00","o"]]),"",""],
+["","broodje eindhoven","Broodjes op Eindhoven Centraal:"+list([["AH to go · Stationshal","open tot 22:00","o"],["Bakker Bart to Go · Tunnel","open tot 19:00","o"],["Kiosk · Spoor 2","open tot 22:00","o"]]),"",""],
+["","friet arnhem","Patat op Arnhem Centraal:"+list([["Smullers · Stationshal","open tot 21:00","o"]]),"","friet = patat = fries"],
+],
+"Typos & short names":[
+["","croissant sloterdyk","Croissants at Amsterdam Sloterdijk:"+list([["AH to go · Hal","open until 22:00","o"],["Kiosk · Spoor 9/10","open until 21:00","o"]]),"","Sloterdyk → Sloterdijk: sure enough, fixed silently"],
+["","burger bilmer","Did you mean <b>Amsterdam Bijlmer ArenA</b>?","Yes, Bijlmer ArenA|No","Bilmer is 1 letter off but nOVa asks: Bijlmer is also a neighbourhood"],
+["","…after Yes on 22","Burgers at Amsterdam Bijlmer ArenA:"+list([["Burger King · Stationshal","open until 22:00","o"]]),"",""],
+["","coffee muiderpoort","Coffee at Amsterdam Muiderpoort:"+list([["Kiosk · Hal","open until 19:00","o"]]),"",""],
+["","food amstel","Food at Amsterdam Amstel:"+list([["AH to go · Hal","open until 22:00","o"],["Kiosk · Spoor 2","open until 20:00","o"]]),"","Amstel → Amsterdam Amstel (only station with that name)"],
+["","koffie zuid","Which Zuid?","Amsterdam Zuid|Rotterdam Zuid|Zwolle Stadshagen? no|Other","Several stations end in Zuid: ask. Order: nearest to you"],
+["","wc utrect","Toilets at Utrecht Centraal:"+list([["Sanifair · Hal","open until 00:00","o"]]),"","utrect → Utrecht"],
+["","toilet asd","Toilets at Amsterdam Centraal:"+list([["Sanifair · IJhal","open 24 hours","o"],["Sanifair · Middentunnel","open until 01:00","o"]]),"","NS code ASD understood"],
+["","kofie rotterdm cs","Coffee at Rotterdam Centraal:"+list([["Starbucks · Hal","open until 21:00","o"],["Kiosk · Spoor 7","open until 23:00","o"]]),"","two typos, still sure"],
+["","burger Amsterdm Cnetraal","Burgers at Amsterdam Centraal:"+list([["Burger King · Spoor 2","open until 23:00","o"],["Smullers · Westtunnel","open until 22:00","o"]]),"",""],
+["","sandwich adam","Which station in Amsterdam?","Centraal (2 km)|Amstel (1 km)|Muiderpoort|All stations","adam = Amsterdam, a city: ask, nearest first"],
+["","coffee 's hertogenbosch","Coffee at 's-Hertogenbosch:"+list([["Starbucks · Stationshal","open until 20:00","o"],["Kiosk · Spoor 3","open until 21:00","o"]]),"",""],
+["","koffie den bosch","Koffie op 's-Hertogenbosch:"+list([["Starbucks · Stationshal","open tot 20:00","o"]]),"","Den Bosch = 's-Hertogenbosch"],
+["","eten dh hs","Eten op Den Haag HS:"+list([["AH to go · Hal","open tot 22:00","o"],["Kiosk · Spoor 5","open tot 21:00","o"]]),"",""],
+["","food the hague","Which station in Den Haag?","Centraal|HS|Laan van NOI|All","the hague = Den Haag"],
+["","smulers ut","Smullers at Utrecht Centraal:"+list([["Smullers · Hal Noord","open until 21:00","o"]]),"","smulers → Smullers, UT = Utrecht Centraal"],
+["","starbuks zwolle","Starbucks at Zwolle:"+list([["Starbucks · Stationshal","open until 20:00","o"]]),"",""],
+["","AH 2 go amersfoort","AH to go at Amersfoort Centraal:"+list([["AH to go · Stationshal","open until 22:00","o"]]),"",""],
+["","burger centraal","Burgers at Amsterdam Centraal (nearest Centraal to you):"+list([["Burger King · Spoor 2","open until 23:00","o"],["Smullers · Westtunnel","open until 22:00","o"]]),"Other Centraal","Centraal alone: the one nearest you"],
+["","koffie nijmegen","Koffie op Nijmegen:"+list([["Starbucks · Stationshal","open tot 20:00","o"],["Kiosk · Spoor 1","open tot 21:00","o"]]),"",""],
+["","burger hlm","Burgers at Haarlem:"+list([["Smullers · Stationshal","open until 21:00","o"]]),"","HLM = Haarlem"],
+["","food breda station","Food at Breda:"+list([["AH to go · Stationshal","open until 22:00","o"],["Julia's · Stationshal","open until 20:00","o"]]),"",""],
+["","koffie tilbrug","Koffie op Tilburg:"+list([["Kiosk · Spoor 1","open tot 21:00","o"]]),"",""],
+["","eten goud","Bedoel je <b>Gouda</b>?","Ja, Gouda|Nee","goud is a real word: ask"],
+],
+"Only a city, or nothing":[
+["You are near Amsterdam Zuid","croissant amsterdam","Where in Amsterdam? Nearest first:","Zuid (300 m)|RAI (1.4 km)|Centraal (6 km)|All stations","City: ask, nearest stations that sell it"],
+["You are in Utrecht","burger amsterdam","Where in Amsterdam?","Centraal|Sloterdijk|Zuid|Bijlmer ArenA","Not in the city: biggest stations first"],
+["No location shared","croissant amsterdam","Where in Amsterdam?","Centraal|Zuid|Sloterdijk|Amstel","No location: biggest first"],
+["You are at Utrecht Centraal","burger","Burgers at Utrecht Centraal (where you are):"+list([["Burger King · Stationshal","open until 22:00","o"],["Smullers · Hal Noord","open until 21:00","o"]]),"Other station","No station: the one you're at"],
+["Last opened stop: Den Haag HS","coffee","Coffee at Den Haag HS (last opened):"+list([["Kiosk · Spoor 5","open until 21:00","o"]]),"Other station",""],
+["No location, no stop","coffee","Which station?","Use my location|Type a station",""],
+["You are on a train to Amsterdam","food","Food when you arrive at Amsterdam Centraal (13:12):"+list([["Smullers · Westtunnel","open until 22:00","o"],["AH to go · IJhal","open 24 hours","o"]]),"Food at another station","On a trip: the arrival station"],
+["Trip with a 9-minute change at Utrecht","coffee","Coffee near your change at Utrecht Centraal (spoor 5 → 18, 9 min):"+list([["Kiosk · Spoor 5/7","2 min walk","o"],["Starbucks · Centrumzijde","4 min walk","o"]]),"","Short change: closest to your platform"],
+["","burger rotterdam or utrecht","Both have one:"+list([["Rotterdam Centraal · Burger King","open until 22:00","o"],["Utrecht Centraal · Burger King","open until 22:00","o"]]),"",""],
+["","food utrecht","Which station in Utrecht?","Centraal|Vaartsche Rijn|Overvecht|Leidsche Rijn","Utrecht has more stations; only Centraal has shops → maybe skip this ask?"],
+["","koffie Groningen","Koffie op Groningen:"+list([["Starbucks · Stationshal","open tot 20:00","o"],["Kiosk · Spoor 3","open tot 20:00","o"]]),"",""],
+],
+"Toilets, water, lockers, services":[
+["","wc amsterdam centraal","Toilets at Amsterdam Centraal:"+list([["Sanifair · IJhal","open 24 hours","o"],["Sanifair · Middentunnel","open until 01:00","o"]]),"","Sanifair costs €1"],
+["","where can I pee at Utrecht","Toilets at Utrecht Centraal:"+list([["Sanifair · Hal","open until 00:00","o"]]),"",""],
+["","toilet sloterdijk","No toilet at Amsterdam Sloterdijk. Nearest: Amsterdam Centraal, 7 min by train.","Plan to Centraal",""],
+["","free toilet ams","Station toilets are Sanifair, €1. Free ones aren't in the NS data.","",""],
+["","water refill utrecht","Water tap at Utrecht Centraal:"+list([["Watertappunt · Hal","free","o"]]),"",""],
+["","lockers amsterdam centraal","Lockers at Amsterdam Centraal:"+list([["Bagagekluizen · Oosttunnel","open 05:00–01:00","o"]]),"",""],
+["","bagage kluis rotterdam","Bagagekluizen op Rotterdam Centraal:"+list([["Bagagekluizen · Stationshal","open 05:00–01:00","o"]]),"",""],
+["","lost and found utrecht","Lost property at Utrecht Centraal:"+list([["Gevonden voorwerpen ophalen · Hal","opens 06:45","o"]]),"",""],
+["","AED amsterdam zuid","AED at Amsterdam Zuid:"+list([["AED · Hal","24 hours","o"]]),"","For emergencies: also say 112"],
+["","pharmacy amsterdam centraal","Amsterdam Central Doctor &amp; Pharmacy:"+list([["IJhal","open until 18:00","o"]]),"",""],
+["","paracetamol utrecht","Etos at Utrecht Centraal sells it:"+list([["Etos · Hal","open until 21:00","o"]]),"",""],
+["","atm amsterdam centraal","Cash machines aren't in the NS data. GWK Travelex changes money:"+list([["GWK Travelex · Stationshal","open until 20:00","o"]]),"",""],
+["","change money schiphol","GWK Travelex at Schiphol Airport:"+list([["GWK Travelex · Plaza","open until 22:00","o"]]),"",""],
+["","passport photo utrecht","Pasfotostudio at Utrecht Centraal:"+list([["Pasfotostudio · Hal","24 hours","o"]]),"",""],
+["","bike rental amsterdam centraal","OV-fiets at Amsterdam Centraal: 312 available now.","Show on map",""],
+["","ov fiets zuid","OV-fiets at Amsterdam Zuid: 48 available.","Show on map",""],
+["","where is the lift amsterdam centraal","Lifts at Amsterdam Centraal: one to every platform, in the Middentunnel and Oosttunnel.","Show on map",""],
+["","ticket machine utrecht","Ticket machines are at every entrance. nOVa doesn't list them.","","Hidden on purpose (your choice)"],
+["","waiting room amersfoort","nOVa doesn't list waiting rooms.","","Hidden on purpose"],
+["","service desk utrecht","OV Service &amp; Tickets at Utrecht Centraal:"+list([["Hal","opens 06:45","o"]]),"",""],
+["","help with wheelchair utrecht","Reisassistentie NS at Utrecht Centraal is there. Book help in the NS app or call 030 235 78 22.","",""],
+["","car rental utrecht","Sixt at Utrecht Centraal:"+list([["Sixt · Jaarbeurszijde","open until 20:00","o"]]),"",""],
+["","flowers utrecht","BLOEM! at Utrecht Centraal:"+list([["BLOEM! · Hal","open until 20:00","o"]]),"",""],
+["","hairdresser utrecht cs","Haarfijn Kappers at Utrecht Centraal:"+list([["Haarfijn Kappers · Hal","Hours unknown"]]),"",""],
+["","liquor store utrecht","Slijterij Una Más at Utrecht Centraal:"+list([["Una Más · Hal","open until 21:00","o"]]),"",""],
+["","books ams cs","Bruna at Amsterdam Centraal:"+list([["Bruna · IJhal","open until 21:00","o"]]),"",""],
+],
+"Shops":[
+["","gift amsterdam centraal","Gifts at Amsterdam Centraal:"+list([["Rituals · IJ-passage","open until 20:00","o"],["Chocolate Company · IJ-passage","open until 20:00","o"],["Cheese &amp; More · IJ-passage","open until 20:00","o"],["Sissy-Boy · IJ-passage","open until 20:00","o"]]),"",""],
+["","clothes amsterdam centraal","Clothes at Amsterdam Centraal (IJ-passage):"+list([["G-Star","open until 20:00","o"],["Mango","open until 20:00","o"],["Calzedonia","open until 20:00","o"],["Victoria's Secret","open until 20:00","o"]]),"",""],
+["","makeup ams cs","Make-up at Amsterdam Centraal:"+list([["KIKO · IJ-passage","open until 20:00","o"],["Etos · IJ-passage","open until 21:00","o"],["LUSH · IJ-passage","open until 20:00","o"]]),"",""],
+["","HEMA utrecht","HEMA at Utrecht Centraal:"+list([["HEMA · Hal","open until 21:00","o"]]),"",""],
+["","phone charger amsterdam centraal","Try HEMA or AH to go:"+list([["HEMA · IJhal","open until 21:00","o"],["AH to go · IJhal","open 24 hours","o"]]),"","Guess by shop type: say so"],
+["","umbrella utrecht","HEMA at Utrecht Centraal may have one:"+list([["HEMA · Hal","open until 21:00","o"]]),"",""],
+["","cheese amsterdam centraal","Cheese &amp; More at Amsterdam Centraal:"+list([["Cheese &amp; More · IJ-passage","open until 20:00","o"]]),"",""],
+["","tickets for tours amsterdam","Tours and Tickets at Amsterdam Centraal:"+list([["Tours and Tickets · IJhal","open until 18:00","o"]]),"",""],
+["","supermarket rotterdam centraal","AH to go at Rotterdam Centraal:"+list([["AH to go · Stationshal","open until 23:00","o"]]),"",""],
+["","boodschappen utrecht","Boodschappen op Utrecht Centraal:"+list([["AH to go · Jaarbeurszijde","open tot 22:00","o"],["AH to go · Spoor 6/7","open tot 21:00","o"],["AH to go · Promenade","open tot 22:00","o"]]),"",""],
+["","newspaper zwolle","Bruna at Zwolle:"+list([["Bruna · Stationshal","open until 20:00","o"]]),"",""],
+["","tea shop ams cs","Simon Lévelt at Amsterdam Centraal:"+list([["Simon Lévelt · IJ-passage","open until 20:00","o"]]),"",""],
+["","barber amsterdam centraal","Citycenter Barbershop at Amsterdam Centraal:"+list([["Citycenter Barbershop · IJ-passage","Hours unknown"]]),"",""],
+["","condoms utrecht","Etos and AH to go at Utrecht Centraal:"+list([["Etos · Hal","open until 21:00","o"],["AH to go · Promenade","open until 22:00","o"]]),"","Plain answer, no jokes"],
+],
+"Time: night, early, closing":[
+["Friday 00:40","burger utrecht cs","All burger places at Utrecht Centraal are closed now. First to open:"+list([["Burger King · Stationshal","opens 09:00"],["Smullers · Hal Noord","opens 10:00"]]),"Something open now","Night: say closed, then opening times"],
+["Friday 00:40","food amsterdam centraal","Open now at Amsterdam Centraal:"+list([["AH to go · IJhal","open 24 hours","o"],["Kiosk · Spoor 2","closes in 20 min","l"]]),"","Something is open: show only that"],
+["Friday 01:30","food utrecht","Everything at Utrecht Centraal is closed. First to open: Kiosk at 05:00, Julia's at 05:30.","",""],
+["Friday 05:50","coffee utrecht","Coffee at Utrecht Centraal:"+list([["Kiosk · Spoor 5/7","open until 23:00","o"],["Julia's · Hal","open until 21:00","o"],["Starbucks · Centrumzijde","opens 06:30"]]),"",""],
+["Friday 21:50","burger ams cs","Burgers at Amsterdam Centraal:"+list([["Burger King · Spoor 2","open until 23:00","o"],["Smullers · Westtunnel","closes in 10 min","l"]]),"",""],
+["Sunday 08:00","bakker bart utrecht","Bakker Bart to Go at Utrecht Centraal:"+list([["Bakker Bart · Hal","opens 08:30 on Sunday"]]),"",""],
+["Friday 12:40","is smullers open at utrecht","Yes, open until 21:00.","",""],
+["Friday 23:30","is burger king open at utrecht","No, it closed at 22:00. Opens tomorrow at 09:00.","Something open now",""],
+["","when does AH close at amsterdam centraal","AH to go in the IJhal is open 24 hours. The one in the Westtunnel closes at 22:00.","",""],
+["","what's open late at rotterdam","Open after 23:00 at Rotterdam Centraal:"+list([["AH to go · Stationshal","until 00:00","o"],["Kiosk · Spoor 7","until 23:00","o"]]),"",""],
+["Christmas Day","food amsterdam centraal","It's Christmas Day: hours may differ. NS lists these as open:"+list([["AH to go · IJhal","open 24 hours","o"]]),"","Holidays: warn"],
+["","is HEMA at amsterdam centraal open now","HEMA in the IJhal is closed until 3 December (renovation).","","Notice from NS text"],
+],
+"Questions that are NOT food (must not break)":[
+["","What facilities are on Amsterdam centraal?","Amsterdam Centraal has 34 shops and food places, 2 toilets, lockers, OV-fiets and lifts.","Food|Shops|Toilets|Open station sheet","Was a trip to Groothandelsmarkt before: fixed"],
+["","what is there at utrecht","Utrecht Centraal: 41 shops and food places, toilets, lockers, OV-fiets (1379 bikes).","Food|Shops|Toilets",""],
+["","amsterdam centraal","Do you want to go to Amsterdam Centraal, or see what's there?","Plan a trip|What's there","Station alone: ask"],
+["","to amsterdam centraal","When do you want to leave for Amsterdam Centraal?","Now|In 15 min|Pick a time","\"to\" = trip"],
+["","burger king","Burger King near you: Amsterdam Zuid has none. Nearest: Amsterdam Centraal (Spoor 2).","Other station",""],
+["","I want to go to the Smullers at Utrecht","Smullers is in Hal Noord at Utrecht Centraal. Plan a trip there?","Plan to Utrecht Centraal|Show on map",""],
+["","train to utrecht and then a burger","Next train to Utrecht Centraal leaves 12:47. Burger King is 3 min from your arrival platform.","Plan it","Trip + food in one answer"],
+["","how far is the kiosk from spoor 18 utrecht","Kiosk at Spoor 18/19 is on that platform.","",""],
+["","Centrale Groothandelsmarkt","Plan a trip to Centrale Groothandelsmarkt?","Now|Pick a time","Only when that is really what you typed"],
+["","Tickets Amsterdam","Tickets for trains: the NS app or a ticket machine. Tours and Tickets is at Amsterdam Centraal (IJhal).","Show Tours and Tickets","Was stuck in the report flow before"],
+["","When did Amsterdam Centraal open?","In 1889. It was designed by Pierre Cuypers.","","Only when asked about history"],
+["","I'm hungry","Food at Amsterdam Zuid (nearest station):"+list([["Smullers · Brittenpassage","open until 21:00","o"],["AH to go · Brittenpassage","open until 22:00","o"]]),"Other station",""],
+["","ik heb honger","Eten op Amsterdam Zuid (dichtstbijzijnde station):"+list([["Smullers · Brittenpassage","open tot 21:00","o"],["AH to go · Brittenpassage","open tot 22:00","o"]]),"Ander station",""],
+["","thirsty","Drinks at Amsterdam Zuid:"+list([["AH to go · Brittenpassage","open until 22:00","o"],["Kiosk · Perron 1-2","open until 23:00","o"]]),"",""],
+["","beer utrecht","Drinks with alcohol at Utrecht Centraal:"+list([["Bar Beton · Hal","open until 01:00","o"],["Una Más (shop) · Hal","open until 21:00","o"]]),"",""],
+["","Buy burger on Utrecht now","Burgers at Utrecht Centraal, open now:"+list([["Burger King · Stationshal","open until 22:00","o"],["Smullers · Hal Noord","open until 21:00","o"]]),"","nOVa can't buy for you: show where"],
+["","order me a pizza","nOVa can't order food. Station shops are listed when you ask \"pizza at Utrecht\".","",""],
+["","Is the food at Smullers good?","nOVa doesn't rate food. Smullers at Utrecht Centraal is open until 21:00.","",""],
+["","cheapest food amsterdam centraal","nOVa doesn't know prices. AH to go (IJhal) is usually cheapest.","","Say it's a guess"],
+["","healthy food utrecht","Lighter food at Utrecht Centraal:"+list([["FLFL · Hal","open until 21:00","o"],["Julia's · Hal","open until 21:00","o"],["AH to go · Promenade","open until 22:00","o"]]),"",""],
+],
+"Inside the report flow (must escape)":[
+["nOVa asked: What went wrong?","Food amsterdam centraal","Food at Amsterdam Centraal:"+list([["Smullers · Westtunnel","open until 22:00","o"],["AH to go · IJhal","open 24 hours","o"]]),"Back to my report","Clear other question: leave report, keep it one tap away"],
+["nOVa asked: What went wrong?","Rotterdam frikandel","Frikandellen at Rotterdam Centraal:"+list([["Smullers · Stationshal","open until 21:00","o"]]),"Back to my report",""],
+["nOVa asked: What went wrong?","the delay was wrong","Which delay? Pick the trip.","Current location → Centrale Groothandelsmarkt|Another trip","Real report: stay"],
+["nOVa asked: What went wrong?","smullers hours are wrong at utrecht","Thanks. What are the right hours for Smullers at Utrecht Centraal?","Opens …|Closes …|It's closed for good","Wrong-facility report"],
+["nOVa asked: What went wrong?","cancel","OK, no report sent.","",""],
+["nOVa asked: What went wrong?","asdfgh","I didn't get that. Pick one, or type it in your own words.","Wrong stop|Strange walk|Missing departure|Something else|Stop report",""],
+],
+"Wrong or missing data":[
+["","There is no Smullers at Utrecht anymore","Thanks, noted. I'll check it. Smullers stays in the list until then.","Undo","Feeds the Admin Facilities page"],
+["","Kiosk spoor 2 closes at 23","Thanks. Kiosk at Spoor 2, closes 23:00. I'll check it.","",""],
+["","you're missing Bar Beton at Amsterdam","Thanks. Where is Bar Beton at Amsterdam Centraal?","IJhal|IJ-passage|Westtunnel|Other",""],
+["","the hours of FLFL are wrong","At which station?","Utrecht Centraal|Other",""],
+["","hours unknown for AH to go amsterdam zuid?","NS doesn't publish those. Do you know them?","Opens …|Closes …|No",""],
+],
+"Strange, rude, or playful":[
+["","burger","Burgers at Amsterdam Zuid (nearest):"+list([["Smullers · Brittenpassage","open until 21:00","o"]]),"",""],
+["","🍔 utrecht","Burgers at Utrecht Centraal:"+list([["Burger King · Stationshal","open until 22:00","o"]]),"","Emoji understood"],
+["","food food food","Food at Amsterdam Zuid:"+list([["Smullers · Brittenpassage","open until 21:00","o"],["AH to go · Brittenpassage","open until 22:00","o"]]),"",""],
+["","best croissant in the netherlands","nOVa only knows station shops. Bakker Bart to Go is at 15 stations.","Nearest Bakker Bart",""],
+["","marijuana amsterdam centraal","Not sold at stations.","","Short, no lecture"],
+["","beer at 7 in the morning utrecht","AH to go at Utrecht Centraal opens 07:00 and sells beer from 07:00.","","Plain facts only"],
+["","is there a McDonald's at Utrecht","No McDonald's at Utrecht Centraal. Burger King is there:"+list([["Burger King · Stationshal","open until 22:00","o"]]),"",""],
+["","kfc rotterdam","No KFC at Rotterdam Centraal. Fried chicken isn't sold there.","Show food at Rotterdam",""],
+["","croissant","Croissants at Amsterdam Zuid:"+list([["Bakker Bart to Go · Spoor 3","Hours unknown"],["AH to go · Brittenpassage","open until 22:00","o"]]),"",""],
+["","I want to eat at a station between Amsterdam and Utrecht","On the way: Amsterdam Bijlmer ArenA (Burger King) and Utrecht Centraal.","",""],
+["","where can I smoke utrecht","Stations are smoke-free.","",""],
+["","Where can I sleep at Amsterdam Centraal","Stations aren't for sleeping. The last train to Utrecht leaves 00:43, and night trains run every hour.","Plan a trip","Help, not judgement"],
+["","something sweet ams cs","Sweet things at Amsterdam Centraal:"+list([["Dunkin · IJ-passage","open until 21:00","o"],["Chocolate Company · IJ-passage","open until 20:00","o"],["Julia's · IJhal","open until 21:00","o"]]),"",""],
+["","ice cream utrecht","No ice cream shop at Utrecht Centraal. AH to go has some:"+list([["AH to go · Promenade","open until 22:00","o"]]),"",""],
+["","gluten free amsterdam centraal","nOVa doesn't know the menus. Exki and AH to go are the safest bet.","",""],
+["","halal food rotterdam","nOVa doesn't know if food is halal. Ask at the counter.","",""],
+],
+"Multi-station & compare":[
+["","which station in amsterdam has the most food","Amsterdam Centraal (34 places), then Zuid (9) and Sloterdijk (4).","",""],
+["","smullers in amsterdam","Smullers in Amsterdam:"+list([["Centraal · Westtunnel","open until 22:00","o"],["Centraal · Middentunnel","open until 22:00","o"],["Zuid · Brittenpassage","open until 21:00","o"]]),"",""],
+["","starbucks stations","Starbucks is at 24 stations. Nearest: Amsterdam Zuid (Brittenpassage).","Show all",""],
+["","nearest toilet","Nearest toilet: Amsterdam Centraal (Sanifair), 9 min by train from Zuid. Zuid itself has none.","",""],
+["","burger near me","Nearest burger: Amsterdam Bijlmer ArenA, Burger King (12 min by train).","Plan it",""],
+["","koffie onderweg naar utrecht","Op je route: Utrecht Centraal, Kiosk bij spoor 5/7 (2 min van je trein).","",""],
+],
+"Bikes: parking, lockers, repair (every station)":[
+["","park my bike utrecht","Bike parking at Utrecht Centraal:"+list([["Stationsplein (12,500 places)","open 24 hours","o"],["Jaarbeursplein","open 24 hours","o"],["Moreelsepark","open 24 hours","o"],["Knoop","open 24 hours","o"]]),"Show on map","Staffed: first 24 hours free with an OV-chipkaart"],
+["","fietsenstalling amsterdam zuid","Fietsenstalling op Amsterdam Zuid:"+list([["Zuidplein · bewaakt","24 uur open","o"],["Mahlerplein · onbewaakt","gratis","o"]]),"Op de kaart",""],
+["","where do I park my bike at amsterdam centraal","Bike parking at Amsterdam Centraal:"+list([["IJboulevard (underwater)","open 24 hours","o"],["Stationsplein","open 24 hours","o"]]),"Show on map",""],
+["","bike parking leiden","Bike parking at Leiden Centraal:"+list([["Stationsweg · staffed","open 24 hours","o"],["Lammenschansweg · unstaffed","free","o"]]),"",""],
+["","fiets stallen bij gouda","Fietsenstalling op Gouda:"+list([["Stationsplein · bewaakt","05:30–01:00","o"]]),"",""],
+["Small station","bike parking houten castellum","Houten Castellum has free bike racks next to the station. No staffed parking.","Show on map","Small stations: just say what there is"],
+["","is bike parking free at utrecht","The first 24 hours are free with your OV-chipkaart or bank card. After that it's €1.35 a day.","","Price from NS info; check before showing"],
+["","bike locker rotterdam","Bike lockers (fietskluizen) at Rotterdam Centraal:"+list([["Fietskluis · Proveniersplein","rent per month","o"]]),"",""],
+["","my bike has a flat tyre utrecht","Fiets &amp; Service at Utrecht Centraal fixes it:"+list([["Fiets &amp; Service · Stationsplein","open until 19:00","o"]]),"",""],
+["","bike repair amsterdam centraal","Bike repair at Amsterdam Centraal:"+list([["Fiets &amp; Service · Stationsplein","open until 19:00","o"]]),"",""],
+["","pump my tyres zwolle","Free bike pump (fietsreparatiepunt) at Zwolle, next to the bike parking.","Show on map",""],
+["","where is my bike utrecht","nOVa can't track your bike. Look for the number on your parking ticket or the row in the app of the stalling.","Bike parking at Utrecht",""],
+["","bike stolen amsterdam centraal","Sorry to hear that. Report it at politie.nl or call 0900-8844. The staffed parking at the IJboulevard may have camera footage: ask the staff.","",""],
+["","fiets meenemen in de trein","Een fiets mag mee buiten de spits (06:30–09:00 en 16:00–18:30 op werkdagen), met een dagkaart fiets. Vouwfietsen mogen altijd.","",""],
+["","rent a bike den haag","OV-fiets at Den Haag Centraal: 214 available now.","Show on map",""],
+["","ov fiets beschikbaar sloterdijk","OV-fiets op Amsterdam Sloterdijk: 37 beschikbaar.","",""],
+["Go: trip from Utrecht Centraal","where do I leave my bike","Before your train from Utrecht Centraal: Stationsplein bike parking is 2 minutes from spoor 5. First 24 hours free.","Show on map","Trip known: parking nearest your platform"],
+["Go: arriving at Amsterdam Zuid","I need a bike after my train","OV-fiets at Amsterdam Zuid: 48 available, 1 min from your arrival platform.","Show on map",""],
+["Night 01:30","park bike utrecht","The bike parking at Stationsplein is open 24 hours.","",""],
+["","bike parking full amsterdam centraal","nOVa doesn't know how full it is. Two other options:"+list([["IJboulevard","3 min walk","o"],["Stationsplein","1 min walk","o"]]),"","Live free spaces only if NS gives them later"],
+],
+"With a trip planned in Go":[
+["Go: Amsterdam Zuid → Utrecht Centraal, leaves 12:52","I'm hungry","Want me to look for food at Utrecht Centraal, where you arrive at 13:20? Or here at Amsterdam Zuid before you leave?","At Utrecht Centraal|Here at Zuid|On the way","Trip known: ask where, destination first"],
+["…after At Utrecht Centraal","","Food at Utrecht Centraal when you arrive (13:20):"+list([["Smullers · Hal Noord","2 min from spoor 7","o"],["Burger King · Stationshal","3 min walk","o"],["AH to go · Spoor 6/7","on your platform","o"]]),"Show on map","Sorted by walk from your arrival platform"],
+["Go: leaves in 4 min from Amsterdam Zuid","I'm hungry","Your train leaves in 4 minutes, so no time here. Food at Utrecht Centraal when you arrive?","Yes, at Utrecht|I'll be quick here","Not enough time: say so"],
+["Go: leaves in 4 min, after I'll be quick here","","Fastest at Amsterdam Zuid:"+list([["Kiosk · Perron 1-2","on your platform","o"]]),"","Only places on or next to the platform"],
+["Go: change at Utrecht, 12 minutes","coffee","You have 12 minutes at Utrecht Centraal. Coffee there?"+list([["Kiosk · Spoor 5/7","1 min from your next train","o"],["Starbucks · Centrumzijde","4 min walk","o"]]),"","Change long enough: suggest the change station"],
+["Go: change at Utrecht, 3 minutes","coffee","Only 3 minutes to change at Utrecht. Coffee at Amersfoort, where you arrive?","Yes, Amersfoort|Here before I leave",""],
+["Go: arrives 23:40 at Rotterdam Centraal","ik heb honger","Je komt om 23:40 aan op Rotterdam Centraal. Dan is er nog open:"+list([["AH to go · Stationshal","tot 00:00","l"]]),"Iets hier, voor vertrek","Late arrival: only what's still open then"],
+["Go: arrives 01:15 at Utrecht Centraal","I'm hungry","Everything at Utrecht Centraal is closed by 01:15. Grab something here before you leave:"+list([["AH to go · IJhal","open 24 hours","o"]]),"","Destination closed at arrival: suggest the start"],
+["Go: trip to Amsterdam Centraal","need a toilet","On the train: most Intercity trains have a toilet. At Amsterdam Centraal: Sanifair in the IJhal.","Show on map",""],
+["Go: Amsterdam Zuid → Schiphol Airport","food","At Schiphol, the station shops are before security. Want food there, or here at Zuid?","At Schiphol|Here at Zuid",""],
+["Go: trip planned for tomorrow 07:10","I'll need coffee","Tomorrow at 07:10 from Amsterdam Zuid: the Kiosk on perron 1-2 opens at 06:30. You're covered.","Remind me","Future trip: hours for that time"],
+["Go: walking to the station, 8 min","I'm hungry","You'll be at Amsterdam Zuid in 8 minutes with 10 minutes to spare. Smullers in the Brittenpassage is on your way.","Show on map",""],
+["Go: Utrecht → Den Haag HS","something to drink for the train","Before you board at Utrecht Centraal:"+list([["AH to go · Spoor 6/7","on your way","o"],["Kiosk · Spoor 5/7","on your platform","o"]]),"",""],
+["Go: trip planned","no","OK, no food. Enjoy your trip.","","Saying no to the offer"],
+],
+"Funny moments (nOVa may be playful)":[
+["Saturday 02:10","I'm drunk want food","Night snack mission at Amsterdam Centraal. Still open:"+list([["AH to go · IJhal","open 24 hours","o"],["Kiosk · Spoor 2","closes in 20 min","l"]]),"Water first?","Playful, then useful. Water tap button"],
+["Saturday 02:10","im so drunk where is the kebab","The Döner Company closed at 01:00. AH to go in the IJhal never sleeps. Neither do you, apparently."+list([["AH to go · IJhal","open 24 hours","o"]]),"",""],
+["Saturday 03:00","dronken en honger utrecht","Utrecht Centraal slaapt nog. Kiosk gaat om 05:00 open. Tot die tijd: water en volhouden.","Watertappunt","Nothing open: kind joke + when"],
+["Friday 06:45","I really need my morning coffee","Coffee emergency at Amsterdam Zuid. Fastest fix:"+list([["Kiosk · Perron 1-2","1 min from your train","o"],["Starbucks · Brittenpassage","open, 3 min walk","o"]]),"",""],
+["Friday 06:45","koffie. nu.","Begrepen. Dichtstbij op Amsterdam Zuid:"+list([["Kiosk · Perron 1-2","open","o"]]),"","Short in, short out"],
+["Monday 07:30","it's monday and I'm dead inside","Mondays need caffeine. At Utrecht Centraal:"+list([["Starbucks · Centrumzijde","open until 21:00","o"],["Kiosk · Spoor 5/7","open until 23:00","o"]]),"Something sweet too",""],
+["","I'm hangover","A classic. At Amsterdam Centraal: water, salty food and paracetamol."+list([["Watertappunt · IJhal","free","o"],["Smullers · Westtunnel","open until 22:00","o"],["Etos · IJ-passage","open until 21:00","o"]]),"",""],
+["","my train is delayed, I need a snack","15 minutes, perfect snack window. At Utrecht Centraal:"+list([["Kiosk · Spoor 5/7","on your platform","o"],["AH to go · Spoor 6/7","2 min walk","o"]]),"","Uses the real delay"],
+["","I'm so hungry I could eat a train","Please don't. Smullers is closer:"+list([["Smullers · Hal Noord","open until 21:00","o"]]),"",""],
+["","date night at amsterdam centraal","Romantic options at a station are limited. Wagamama in the IJhal is the classiest bet.","Show on map",""],
+["","need chocolate asap","Chocolate Company, IJ-passage, Amsterdam Centraal. Open until 20:00. Go go go.","Show on map",""],
+["","I missed my train, I need comfort food","Ouch. Next train in 15 min. Comfort is nearby:"+list([["Dunkin · IJ-passage","open until 21:00","o"],["Smullers · Westtunnel","open until 22:00","o"]]),"Plan next train","Empathy, then help"],
+["","breakfast before my 6am train utrecht","Early bird. Open at 06:00 at Utrecht Centraal:"+list([["Kiosk · Spoor 5/7","from 05:00","o"],["AH to go · Jaarbeurszijde","from 06:00","o"]]),"",""],
+["","feed me","Gladly. Nearest food at Amsterdam Zuid:"+list([["Smullers · Brittenpassage","open until 21:00","o"],["AH to go · Brittenpassage","open until 22:00","o"]]),"",""],
+["","I need a beer after this day","You've earned it. Bar Beton at Utrecht Centraal is open until 01:00.","Show on map",""],
+["","coffee or I'll bite someone","Let's avoid that. Kiosk at Spoor 2 is 1 minute away.","Show on map",""],
+["Friday 23:55","last chance for food utrecht","Last orders: Kiosk at Spoor 5/7 closes at 00:00, AH to go at 00:00. Run.","",""],
+["","I'm sober but hungry","Even better. Food at Amsterdam Zuid:"+list([["Smullers · Brittenpassage","open until 21:00","o"]]),"",""],
+],
+"Language":[
+["Phone in English","waar kan ik een broodje kopen op utrecht","Broodjes op Utrecht Centraal:"+list([["AH to go · Promenade","open tot 22:00","o"],["Bakker Bart · Hal","open tot 20:00","o"]]),"","Answer in the language you typed"],
+["Phone in Dutch","where can I buy a sandwich utrecht","Sandwiches at Utrecht Centraal:"+list([["AH to go · Promenade","open until 22:00","o"]]),"",""],
+["","wo kann ich essen in utrecht","Food at Utrecht Centraal:"+list([["Burger King · Stationshal","open until 22:00","o"]]),"","German: answer in English"],
+["","où manger amsterdam","Food at Amsterdam Centraal:"+list([["Smullers · Westtunnel","open until 22:00","o"]]),"","French: English answer"],
+["","toilette amsterdam centraal","Toilets at Amsterdam Centraal:"+list([["Sanifair · IJhal","open 24 hours","o"]]),"",""],
+["","bano utrecht","Toilets at Utrecht Centraal:"+list([["Sanifair · Hal","open until 00:00","o"]]),"",""],
+["","koffie en een wc op zuid","Op Amsterdam Zuid: koffie bij AH to go en de Kiosk. Geen wc, de dichtstbijzijnde is op Centraal.","",""],
+["","patatje oorlog sloterdijk","Patat op Amsterdam Sloterdijk: geen. Op Centraal: Smullers.","",""],
+["","bitterbal utrecht","Bitterballen op Utrecht Centraal:"+list([["Smullers · Hal Noord","open tot 21:00","o"],["Bar Beton · Hal","open tot 01:00","o"]]),"",""],
+["","stroopwafel amsterdam","Stroopwafels: Kiosk and AH to go at Amsterdam Centraal.","Which station?",""],
+["","croissantje amsterdam","Waar in Amsterdam?","Zuid (300 m)|Centraal|Sloterdijk|Alle stations",""],
+],
+};
+let n=0,html='',nav='';
+for(const [sec,cases] of Object.entries(S)){
+ const id='s'+Object.keys(S).indexOf(sec);
+ nav+=`<a href="#${id}">${sec}</a>`;
+ html+=`<h2 id="${id}">${sec}</h2><div class="grid">`;
+ for(const [ctx,q,a,b,note] of cases){
+  n++;
+  html+=`<div class="case"><div class="n">${n}</div><div class="ctx">${ctx}</div><div class="me">${q}</div><div class="nv"><div class="face">••</div><div class="bub">${a}</div></div>${b?'<div class="btns">'+b.split('|').map(x=>`<b>${x}</b>`).join('')+'</div>':''}${note?`<div class="note">${note}</div>`:''}</div>`;
+ }
+ html+='</div>';
+}
+document.getElementById('out').innerHTML=html;document.getElementById('nav').innerHTML=nav;
+document.title+=` (${n})`;
+</script></body></html>
