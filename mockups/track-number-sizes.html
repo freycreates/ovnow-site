@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OVnow: smaller track sign</title>
+<style>
+:root{--bg:#e9edf2;--card:#f9fbfd;--ink:#0b0f16;--sub:#4a5670;--line:#dde2ea;--good:#1a7f37;--late:#b4460f;--navy:#003082;--yellow:#ffc917;--page:#141a24;--arrow:#a9b1bf}
+body.dark{--bg:#0b0e13;--card:#191e27;--ink:#f5f7fa;--sub:#a9b4c8;--line:#2c3340;--good:#3ccb5f;--late:#ff9440;--page:#eef2f8;--arrow:#5d6778}
+*{box-sizing:border-box}
+body{margin:0;padding:32px 24px 56px;background:var(--bg);color:var(--page);font:16px/1.45 -apple-system,system-ui,sans-serif}
+header,.grid{max-width:1250px;margin:0 auto}
+h1{font-size:28px;margin:0 0 6px;letter-spacing:-.01em}
+header p{margin:0 0 18px;max-width:68ch}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px}
+.ctl button{font:600 15px -apple-system,system-ui;padding:9px 16px;border-radius:99px;border:1.5px solid var(--page);background:none;color:var(--page);cursor:pointer}
+.ctl button[aria-pressed=true]{background:var(--page);color:var(--bg)}
+.ctl button:focus-visible{outline:3px solid #0a84ff;outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(383px,1fr));gap:36px 28px}
+h2{font-size:19px;margin:0 0 2px}.opt>p{margin:0 0 12px;font-size:15px;min-height:44px;max-width:383px}
+.card{width:383px;background:var(--card);color:var(--ink);border-radius:26px;padding:8px 18px}
+.row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.time{width:84px;flex:none;font-variant-numeric:tabular-nums}.h24 .time{width:78px}
+.t{font-size:20px;line-height:24px;font-weight:800;white-space:nowrap}.t small{font-size:11px;font-weight:700;margin-left:2px}
+.late .t{color:var(--late)}
+.in{font-size:12px;line-height:16px;font-weight:500;color:var(--sub);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.mid{flex:1;min-width:0}
+.nm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.badge{font:800 15px/18px ui-rounded,-apple-system,system-ui,sans-serif;padding:2.7px 6.75px;min-width:39px;text-align:center;border-radius:7px;background:var(--yellow);color:var(--navy)}
+.badge.bus{background:#e30613;color:#fff}
+.n{font-size:17px;line-height:22px;font-weight:600}
+.i{font-size:12px;line-height:16px;color:var(--sub);margin-top:4px}.i b{font-weight:500;color:var(--good)}.late .i b{color:var(--late)}
+.arr{flex:none;width:8px;height:13px;color:var(--arrow)}
+.s{flex:none;background:var(--yellow);color:var(--navy);border:1.5px solid var(--navy);border-radius:7px;font-family:ui-rounded,-apple-system,system-ui,sans-serif;font-weight:800;text-align:center;white-space:nowrap}
+.s.w{background:#fff}
+.old{font-size:16px;line-height:19px;padding:3px 8px}.old em,.top em{font:700 11px -apple-system,system-ui,sans-serif;margin-right:4px}
+.top{min-width:38px;padding:3px 5px 4px;font-size:18px;line-height:19px}.top em{display:block;margin:0;font-size:9.5px;line-height:11px}
+.num{min-width:36px;font-size:18px;line-height:22px;padding:4px 6px}.B .num{min-width:32px;font-size:15px;line-height:18px;padding:2.5px 5px;border-radius:6px}.C .num{min-width:27px;font-size:13px;line-height:15px;padding:2px 4px;border-width:1px;border-radius:5px}
+.ico{display:flex;align-items:center;gap:4px;font-size:16px;line-height:19px;padding:4px 7px}.ico svg{width:13px;height:15px}
+.sm{display:inline-block;font-size:12px;line-height:14px;padding:1px 5px;border-width:1px;border-radius:5px}
+.sm em{font:700 10px -apple-system,system-ui,sans-serif;margin-right:3px}
+.cur .mid .n{word-break:break-all;flex:1 1 0;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.cur .nm{flex-wrap:nowrap}.cur:not(.h24) .time{width:108px}.cur .t small{font-size:20px;font-weight:800}
+</style></head><body>
+<header><h1>Number only, smaller sign</h1>
+<p>Version 2 in three sizes, at real iPhone width. The sign stays in the same place and stays just as easy to tap.</p>
+<div class="ctl"><button id="clk" aria-pressed="false">24-hour clock</button><button id="drk" aria-pressed="false">Dark</button></div></header>
+<main class="grid" id="g"></main>
+<script>
+const R=[["IC29","Enkhuizen","16:17","1 min","7a","On time","Next stop is here"],["S81","Hoofddorp","16:18","2 min","11a","On time",""],["314","Hoorn","16:19","3 min","B","On time","1 stop away",0,1],["IC5","Rotterdam Centraal","16:21","5 min","14b","On time","3 stops away"],["ICD38","Den Haag Centraal","16:24","8 min","14a","+3 min","was 16:21",1],["Eurostar","Paris-Nord","16:43","27 min","15b","On time",""],["IC36","’s-Hertogenbosch","22:58","6 hr","2a","On time",""]];
+const rail='<svg viewBox="0 0 13 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5.2 1.5 2.6 13.5M7.8 1.5l2.6 12M4 4.6h5M2.8 8.3h7.4M1 12.2h11"/></svg>';
+const pole='<svg viewBox="0 0 13 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 14V1h7v5H4"/></svg>';
+const arr='<svg class="arr" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1.2 1.2 5.3 5.3-5.3 5.3"/></svg>';
+const O=[["2. As you saw it","Number at 18 points.","num",""],["2A. A bit smaller","Number at 15 points: as tall as the line number on the left.","num","B"],["2B. Smallest","Number at 13 points. The most room, but harder to read while walking.","num","C"]];
+let h24=false;
+const T=t=>{if(h24)return t;let[h,m]=t.split(":");return (h%12||12)+":"+m+"<small>"+(h>11?"PM":"AM")+"</small>"},P=t=>T(t).replace(/<.?small>/g,m=>m[1]=="/"?"":" ");
+function row(r,k){const[l,n,t,w,p,s,x,late,bus]=r,c=bus?" w":"",word=bus?"Platform":"Track",lab=`aria-label="${word} ${p}"`;
+ const sign={cur:`<span class="s old${c}"><em>${word}</em>${p}</span>`,top:`<span class="s top${c}"><em>${word}</em>${p}</span>`,num:`<span class="s num${c}" role="img" ${lab}>${p}</span>`,ico:`<span class="s ico${c}" role="img" ${lab}>${bus?pole:rail}${p}</span>`}[k]||"";
+ const extra=x.startsWith("was")?"was "+P(x.slice(4)):x;
+ return `<div class="row${late?" late":""}"><div class="time"><div class="t">${T(t)}</div><div class="in">in ${w}${k=="left"?`<span class="s sm${c}" role="img" ${lab}>${p}</span>`:""}</div></div><div class="mid"><div class="nm"><span class="badge${bus?" bus":""}">${l}</span><span class="n">${n}</span></div><div class="i">${k=="line"?`<span class="s sm${c}"><em>${word}</em>${p}</span>&ensp;`:""}<b>${s}</b>${extra?"&ensp; "+extra:""}</div></div>${sign}${arr}</div>`}
+function draw(){g.innerHTML=O.map(o=>`<section class="opt"><h2>${o[0]}</h2><p>${o[1]}</p><div class="card ${o[3]} ${h24?"h24":""}">${R.map(r=>row(r,o[2])).join("")}</div></section>`).join("")}
+clk.onclick=()=>{h24=!h24;clk.setAttribute("aria-pressed",h24);draw()};drk.onclick=()=>drk.setAttribute("aria-pressed",document.body.classList.toggle("dark"));draw();
+</script></body></html>
